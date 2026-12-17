@@ -18,7 +18,7 @@ if(YM){
 const goal=g=>{try{if(YM&&window.ym)window.ym(YM,'reachGoal',g)}catch(e){}};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"],a[href^="mailto:"]');if(a)goal(a.href.startsWith('tel:')?'call':'mail')});
 
-/* ---------- where the visitor came from (first visit, or a new advertising link): goes with the booking ---------- */
+/* ---------- where the visitor came from (first visit, or a new advertising link): goes with the request ---------- */
 const SRC='gz-src';
 try{
   const q=new URLSearchParams(location.search),o={};
@@ -56,7 +56,6 @@ document.addEventListener('click',e=>{
   const t=document.getElementById(decodeURIComponent(u.hash.slice(1)));if(!t)return;
   e.preventDefault();glide(t);
   if(u.hash!=='#top')history.replaceState(null,'',u.hash);else history.replaceState(null,'',location.pathname+location.search);
-  if(t.id==='zapis'){const d=$('.g-days button[aria-pressed="true"]');if(d)setTimeout(()=>d.focus({preventScroll:true}),900)}
 });
 
 /* ---------- the first screen arrives once the type is in: the name rises, the portrait opens along its edge ---------- */
@@ -201,65 +200,20 @@ function typo(scope){
 typo(root);
 
 /* =====================================================================================================
-   Booking: the free hours come from the site (/api/slots.php: working days, the lawyer's closed hours and the times
-   already asked for); the request goes to /api/zapis.php, which keeps it and mails it to the lawyer.
-   If the site cannot be reached, the calendar still shows the usual hours and the error offers the phone.
+   The request for a consultation: a name and a phone. /api/zapis.php keeps it and mails it to the lawyer, who calls
+   back to agree on the time (Настя, 15.12: «ему просто падали заявки, а он им перезванивал»).
+   If the site cannot be reached, the error offers the phone.
    ===================================================================================================== */
 const form=$('#zapis-form');
 if(form){
-  const daysEl=$('.g-days',form),timesEl=$('.g-times',form),sendL=$('#g-send',form),note=$('.form-note',form);
-  const WD=['вс','пн','вт','ср','чт','пт','сб'],MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-  const HOURS=['10:00','11:30','13:00','14:30','16:00','18:00','19:30','20:30'];
+  const sendL=$('#g-send',form),note=$('.form-note',form),btnText=sendL.textContent;
   const t0=Date.now();
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let days=[],di=0,ti=-1,fmt='office';
-  const dparts=s=>{const [y,m,d]=s.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,d,12));return {wd:x.getUTCDay(),d,m:m-1}};
-  /* the usual week, as the site would give it, for the moment before it answers */
-  function localDays(){
-    const n=new Date(),msk=new Date(n.getTime()+(n.getTimezoneOffset()+180)*60000),out=[];
-    const d=new Date(Date.UTC(msk.getFullYear(),msk.getMonth(),msk.getDate(),12));
-    while(out.length<6){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w&&w<6)out.push({date:d.toISOString().slice(0,10),times:HOURS.map(t=>({t,free:true}))})}
-    return out;
-  }
-  const freeIn=x=>x.times.findIndex(t=>t.free);
-  function label(){
-    const x=days[di];
-    sendL.textContent=!x||ti<0?'Записаться на консультацию':'Записаться на '+dparts(x.date).d+' '+MON[dparts(x.date).m]+', '+x.times[ti].t;
-  }
-  function drawT(){
-    const x=days[di];
-    if(!x){timesEl.innerHTML='';label();return}
-    timesEl.innerHTML=x.times.length?x.times.map((h,i)=>'<button type="button" data-i="'+i+'"'+(h.free?' aria-pressed="'+(i===ti)+'"':' disabled aria-label="'+esc(h.t)+', занято"')+'>'+esc(h.t)+'</button>').join('')
-      :'<p class="g-times-empty">В этот день приёма нет.</p>';
-    label();
-  }
-  function pick(i,keepTime){
-    di=i;$$('button',daysEl).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
-    const x=days[i];
-    if(!(keepTime&&x&&x.times[ti]&&x.times[ti].free))ti=x?freeIn(x):-1;
-    drawT();
-  }
-  function drawD(sel){
-    daysEl.innerHTML=days.map(x=>{const p=dparts(x.date),full=freeIn(x)<0;
-      return '<button type="button" aria-pressed="false"'+(full?' disabled':'')+' aria-label="'+p.d+' '+MON[p.m]+(full?', свободного времени нет':'')+'"><small>'+WD[p.wd]+'</small><b>'+p.d+'</b><small>'+MON[p.m].slice(0,3)+'</small></button>'}).join('');
-    let i=sel?days.findIndex(x=>x.date===sel.date):-1;
-    if(i<0||freeIn(days[i])<0)i=Math.max(0,days.findIndex(x=>freeIn(x)>=0));
-    if(sel&&days[i]&&days[i].date===sel.date){ti=days[i].times.findIndex(t=>t.t===sel.time&&t.free)}
-    pick(i,!!sel);
-  }
-  const current=()=>days[di]&&ti>=0?{date:days[di].date,time:days[di].times[ti].t}:null;
-  function load(){
-    return fetch('/api/slots.php',{cache:'no-store',headers:{'Accept':'application/json'}}).then(r=>r.ok?r.json():Promise.reject(r.status))
-      .then(j=>{if(j&&j.ok&&Array.isArray(j.days)&&j.days.length){const sel=current();days=j.days;drawD(sel)}}).catch(()=>{});
-  }
-  days=localDays();drawD(null);load();
-  daysEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)pick([...daysEl.children].indexOf(b))});
-  timesEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ti=+b.dataset.i;$$('button:not(:disabled)',timesEl).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));label();note.textContent=''});
-  $$('.g-fmt button',form).forEach(b=>b.addEventListener('click',()=>{fmt=b.dataset.fmt||'office';$$('.g-fmt button',form).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
-  /* the phone is tidied as it is typed in: +7 926 673-73-73 */
+  /* the phone is tidied once it is typed in: +7 926 673-73-73 */
   const telIn=form.elements.tel;
-  telIn.addEventListener('blur',()=>{let d=telIn.value.replace(/\D/g,'');if(d.length===11&&(d[0]==='8'||d[0]==='7'))d=d.slice(1);
-    if(d.length===10&&/^[3-9]/.test(d))telIn.value='+7 '+d.slice(0,3)+' '+d.slice(3,6)+'-'+d.slice(6,8)+'-'+d.slice(8)});
+  const tidy=()=>{let d=telIn.value.replace(/\D/g,'');if(d.length===11&&(d[0]==='8'||d[0]==='7'))d=d.slice(1);
+    if(d.length===10&&/^[3-9]/.test(d))telIn.value='+7 '+d.slice(0,3)+' '+d.slice(3,6)+'-'+d.slice(6,8)+'-'+d.slice(8)};
+  telIn.addEventListener('blur',tidy);
   const consent=$('.consent',form);
   telIn.addEventListener('input',()=>{telIn.removeAttribute('aria-invalid');if(note.textContent.startsWith('Укажите'))note.textContent=''});
   form.elements.ok.addEventListener('change',()=>{consent.classList.remove('err');if(note.textContent.startsWith('Отметьте'))note.textContent=''});
@@ -267,35 +221,34 @@ if(form){
   let busy=false;
   form.addEventListener('submit',e=>{
     e.preventDefault();if(busy)return;
-    const sel=current(),digits=telIn.value.replace(/\D/g,'');
+    tidy();
+    const digits=telIn.value.replace(/\D/g,'');
     const badTel=digits.length<10||digits.length>15,noOk=!form.elements.ok.checked;
-    note.textContent=!sel?'Выберите время встречи.':badTel?'Укажите телефон, чтобы адвокат мог перезвонить.':noOk?'Отметьте согласие на обработку персональных данных.':'';
+    note.textContent=badTel?'Укажите телефон, чтобы адвокат мог перезвонить.':noOk?'Отметьте согласие на обработку персональных данных.':'';
     /* the field that stops the request is marked and gets the focus, so the visitor sees where to look */
-    telIn.toggleAttribute('aria-invalid',!!sel&&badTel);consent.classList.toggle('err',!!sel&&!badTel&&noOk);
-    if(note.textContent){if(sel&&badTel)telIn.focus();else if(sel&&noOk)form.elements.ok.focus();return}
+    telIn.toggleAttribute('aria-invalid',badTel);consent.classList.toggle('err',!badTel&&noOk);
+    if(note.textContent){if(badTel)telIn.focus();else form.elements.ok.focus();return}
     busy=true;form.classList.add('sending');sendL.textContent='Отправляем…';
-    const body={name:form.elements.name.value.trim(),tel:telIn.value.trim(),date:sel.date,time:sel.time,format:fmt,ok:1,
+    const body={name:form.elements.name.value.trim(),tel:telIn.value.trim(),ok:1,
       company:form.elements.company.value,t:Date.now()-t0,src:source(),page:location.pathname};
     fetch('/api/zapis.php',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})
       .then(r=>r.json().catch(()=>({ok:false})))
       .then(j=>{
-        if(j&&j.ok){done(sel,j);goal('zapis');return}
-        if(j&&j.code==='taken'){note.textContent='Это время только что заняли. Выберите другое окно.';load();return}
-        if(j&&j.error){note.textContent=j.error;return}
+        if(j&&j.ok){done(body.tel);goal('zapis');return}
+        if(j&&j.error){note.textContent=j.error;if(j.code==='tel'){telIn.setAttribute('aria-invalid','');telIn.focus()}return}
         note.innerHTML=fail;
       })
       .catch(()=>{note.innerHTML=fail})
-      .finally(()=>{busy=false;form.classList.remove('sending');if(form.isConnected)label()});
+      .finally(()=>{busy=false;form.classList.remove('sending');sendL.textContent=btnText});
   });
-  function done(sel,j){
-    const p=dparts(sel.date),when=p.d+' '+MON[p.m]+', '+esc(sel.time);
+  function done(tel){
     const box=document.createElement('div');box.className='g-done';box.tabIndex=-1;box.setAttribute('role','status');
-    box.innerHTML='<small>Заявка отправлена</small><h3>Вы записаны на <b>'+when+'</b></h3>'+
-      '<p>Шота&nbsp;Горгадзе перезвонит лично и подтвердит время'+(fmt==='online'?' и формат видеосвязи':'')+'. Если удобнее, позвоните сами: <a href="'+TEL+'">'+PHONE+'</a>.</p>'+
-      '<a class="g-link" href="#zapis" data-again>Записать другое время <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
+    box.innerHTML='<small>Заявка отправлена</small><h3>Адвокат <b>перезвонит вам</b></h3>'+
+      '<p>Шота&nbsp;Горгадзе позвонит на номер <span class="nw">'+esc(tel)+'</span>, чтобы договориться о времени и формате встречи. Если удобнее, позвоните сами: <a href="'+TEL+'">'+PHONE+'</a>.</p>'+
+      '<a class="g-link" href="#zapis" data-again>Отправить другую заявку <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
     form.hidden=true;form.after(box);box.focus({preventScroll:true});
     const r=box.getBoundingClientRect();if(r.top<hdr()||r.top>innerHeight*.6)glide(box);
-    box.querySelector('[data-again]').addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();box.remove();form.hidden=false;ti=-1;load().then(()=>{if(ti<0&&days[di])pick(di)})});
+    box.querySelector('[data-again]').addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();box.remove();form.reset();form.hidden=false;note.textContent='';form.elements.name.focus({preventScroll:true})});
   }
 }
 })();

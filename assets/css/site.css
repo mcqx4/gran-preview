@@ -373,11 +373,10 @@ a:hover>.g-post::before{width:48%}
 .g-int{margin-top:var(--sec)}
 .g-int-h{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;padding-bottom:clamp(22px,2.4vw,34px);border-bottom:1px solid var(--g-ink)}
 .g-int-h h3{font-size:clamp(26px,2.9vw,44px);line-height:1.08}
-.g-int li a{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,7fr) minmax(0,2fr) 18px;gap:6px clamp(24px,3vw,56px);align-items:baseline;padding:clamp(20px,2.1vw,30px) 0;border-bottom:1px solid var(--g-line);transition:padding .5s var(--ease),color .35s}
+.g-int li a{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,9fr) 18px;gap:6px clamp(24px,3vw,56px);align-items:baseline;padding:clamp(20px,2.1vw,30px) 0;border-bottom:1px solid var(--g-line);transition:padding .5s var(--ease),color .35s}
 .g-int li a:hover{padding-left:12px;color:var(--g-red)}
 .g-int small{font:500 13px/1.35 var(--g-t);letter-spacing:.16em;text-transform:uppercase;color:var(--g-red)}
 .g-int b{font-weight:400;font-size:clamp(17px,1.4vw,20.5px);line-height:1.4;text-wrap:pretty}
-.g-int li a>span{font-size:15px;line-height:1.4;color:var(--g-mut);white-space:nowrap}
 .g-int li svg{width:14px;height:14px;color:var(--g-red);align-self:center}
 
 /* ---------- about: the name and the text left, the second portrait right; then the years and the award ---------- */
@@ -426,42 +425,25 @@ a:hover>.g-post::before{width:48%}
 .g-how li{display:grid;gap:8px;padding:22px 0;border-top:1px solid var(--g-line)}
 .g-how b{font-family:var(--g-x);font-weight:400;font-size:clamp(18px,1.45vw,21.5px);line-height:1.15;letter-spacing:-.008em}
 .g-how li>span{font-size:16px;line-height:1.55;color:var(--g-mut)}
-.g-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+/* the request: a card on the tile, cut on the facet like the card that replaces it once the request is sent */
+.g-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;align-self:start;padding:clamp(30px,3.4vw,52px);background:var(--g-bg);
+  clip-path:polygon(0 0,calc(100% - 40px) 0,100% 40px,100% 100%,0 100%)}
+.g-form-k{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-bottom:4px;font:500 13px/1.2 var(--g-t);letter-spacing:.16em;text-transform:uppercase;color:var(--g-red)}
+.g-form-k::before{content:"";flex:none;width:9px;height:16px;background:currentColor;clip-path:polygon(55% 0,100% 0,45% 100%,0 100%)}
 .g-form label:not(.consent){display:grid;gap:10px;font:500 12.5px/1.2 var(--g-t);letter-spacing:.16em;text-transform:uppercase;color:var(--g-mut)}
 .g-form input:not([type=checkbox]),.g-form textarea{width:100%;min-height:60px;padding:17px 18px;border:1px solid rgba(27,23,24,.3);border-radius:0;background:var(--g-bg);color:var(--g-ink);font:400 17px/1.4 var(--g-t);letter-spacing:0;text-transform:none;transition:border-color .3s,box-shadow .3s}
 .g-form textarea{min-height:150px;resize:vertical}
 .g-form input:not([type=checkbox]):focus,.g-form textarea:focus{outline:0;border-color:var(--g-red);box-shadow:inset 0 0 0 1px var(--g-red)}
 .g-form .wide{grid-column:1/-1}
-/* the calendar: six working days, eight hours each; the chosen day is ink, the chosen hour bordeaux, both cut on the facet */
-.g-slots{grid-column:1/-1;display:grid;gap:14px;margin-bottom:12px}
-.g-slots-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:4px}
-.g-slots-h p{font:500 12.5px/1.2 var(--g-t);letter-spacing:.16em;text-transform:uppercase;color:var(--g-mut)}
-.g-fmt{display:inline-flex;gap:0;border:1px solid rgba(27,23,24,.3)}
-.g-fmt button{min-height:40px;padding:0 18px;border:0;background:transparent;color:var(--g-mut);font:500 12px/1 var(--g-t);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background-color .3s,color .3s}
-.g-fmt button[aria-pressed="true"]{background:var(--g-ink);color:var(--g-on)}
-.g-days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.g-days button,.g-times button{--c:9px;position:relative;border:0;background:var(--g-bg);color:var(--g-ink);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(27,23,24,.22);transition:background-color .35s,color .35s,box-shadow .35s}
-.g-days button{display:grid;justify-items:center;gap:6px;padding:14px 0 13px}
-.g-days small{font:500 11.5px/1 var(--g-t);letter-spacing:.14em;text-transform:uppercase;color:var(--g-mut);transition:color .35s}
-.g-days b{font-family:var(--g-x);font-weight:300;font-size:32px;line-height:1;letter-spacing:-.02em;font-variant-numeric:lining-nums}
-.g-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.g-times button{min-height:50px;font:400 17px/1 var(--g-t);font-variant-numeric:tabular-nums lining-nums}
-.g-days button:hover,.g-times button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--g-ink)}
-.g-times button:disabled{background:transparent;color:rgba(95,87,83,.62);box-shadow:none;text-decoration:line-through;text-decoration-thickness:1px;cursor:default}
-.g-days button[aria-pressed="true"],.g-times button[aria-pressed="true"]{box-shadow:none;clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)))}
-.g-days button[aria-pressed="true"]{background:var(--g-ink);color:var(--g-on)}
-.g-days button[aria-pressed="true"] small{color:var(--g-dmut)}
-.g-times button[aria-pressed="true"]{background:var(--g-red);color:#fff}
-.g-slots-n{font-size:14.5px;line-height:1.45;color:var(--g-mut)}
 .g-form .consent{grid-column:1/-1;margin-top:4px;font-size:15px;color:var(--g-ink)}
 .g .consent a{display:inline;min-height:0;padding:12px 0;margin:-12px 0}
-.g-form .g-btn{justify-self:start;margin-top:8px}
+.g-form .g-btn{justify-self:start;margin-top:4px}
 .g-form .form-note{grid-column:1/-1;min-height:0;font-size:15px;color:var(--g-red)}
 .g-form .form-note:empty{display:none}
 .g-form input[aria-invalid]{border-color:var(--g-red);box-shadow:inset 0 0 0 1px var(--g-red)}
 .g-form .consent.err{color:var(--g-red)}
 .g-form .consent.err input{opacity:1;border-color:var(--g-red);box-shadow:inset 0 0 0 1px var(--g-red)}
-.g-or{grid-column:1/-1;margin-top:8px;font-size:16px;line-height:1.5}
+.g-or{grid-column:1/-1;margin-top:4px;padding-top:22px;border-top:1px solid var(--g-line);font-size:16px;line-height:1.5}
 .g-or small{display:block;margin-top:6px;font-size:14.5px;color:var(--g-mut)}
 
 /* ---------- the phone running across the page (Chiappetta's footer), then the dark footer ---------- */
@@ -489,11 +471,11 @@ a:hover>.g-post::before{width:48%}
 .g-foot-c dd{display:grid;gap:5px;margin:8px 0 0;font-size:16.5px;line-height:1.45}
 .g-foot-c dd a[href^="tel"]{font-family:var(--g-x);font-weight:400;font-size:21px;line-height:1.1;white-space:nowrap}
 .g-foot-c dd>span{font-size:14.5px}
-/* the three networks as marks in cut-cornered tiles; the tile fills with bordeaux under the pointer */
-.g-foot .social{display:flex;gap:10px}
+/* the networks as marks in cut-cornered tiles under the name of the bar; the tile fills with bordeaux under the pointer */
+.g-foot .social{display:flex;gap:10px;margin-top:30px}
 .g-foot .social a{--c:10px;display:grid;place-items:center;justify-content:center;width:52px;height:52px;background:rgba(242,238,232,.07);color:var(--g-on);
   clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)));transition:background-color .35s,color .35s}
-.g-foot .social a:hover{background:var(--g-red3);color:#fff}
+.g-foot .social a:hover,.g-foot .social a:focus-visible{background:var(--g-red3);color:#fff}
 .g .g-foot .social svg{width:20px;height:20px;fill:currentColor;stroke:none}
 .g-foot-b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;padding-block:26px 32px;border-top:1px solid var(--g-dline);font-size:14.5px}
 
@@ -506,8 +488,6 @@ a:hover>.g-post::before{width:48%}
   .g-top nav{display:none}
   .g-foot-in{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g-int li a{grid-template-columns:minmax(0,3fr) minmax(0,7fr) 18px}
-  .g-int li a>span{grid-column:2;grid-row:2}
-  .g-int li svg{grid-column:3;grid-row:1}
 }
 @media (max-width:900px){
   .g-hero{grid-template-columns:minmax(0,1fr);min-height:0}
@@ -554,16 +534,10 @@ a:hover>.g-post::before{width:48%}
   .g-reg>div{grid-template-columns:minmax(0,1fr)}
   .g-guests{grid-template-columns:minmax(0,1fr)}
   .g-int li a{grid-template-columns:minmax(0,1fr) 18px}
-  .g-int li a>small,.g-int li a>b,.g-int li a>span{grid-column:1;grid-row:auto}
+  .g-int li a>small,.g-int li a>b{grid-column:1;grid-row:auto}
   .g-int li svg{grid-column:2;grid-row:1}
   .g-form{grid-template-columns:minmax(0,1fr)}
-  .g-days{gap:5px}
-  .g-days button{padding:12px 0 11px;gap:5px}
-  .g-days small{font-size:10.5px;letter-spacing:.08em}
-  .g-days b{font-size:25px}
-  .g-times{gap:6px}
-  .g-times button{min-height:46px;font-size:16px}
-  .g-fmt button{padding:0 14px}
+  .g-form{gap:20px;padding:28px 22px 30px;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%)}
   .g-foot-in{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.g-tick-in{animation:none}}
@@ -593,15 +567,12 @@ a:hover>.g-post::before{width:48%}
 .g-form{position:relative}
 .g-form.sending .g-btn{opacity:.55;pointer-events:none}
 .g-form .form-note a{text-decoration:underline;text-underline-offset:3px}
-.g-days button:disabled{background:transparent;color:rgba(95,87,83,.55);box-shadow:inset 0 0 0 1px rgba(27,23,24,.1);cursor:default}
-.g-days button:disabled small{color:inherit}
-.g-times-empty{grid-column:1/-1;padding:14px 0;font-size:15.5px;line-height:1.5;color:var(--g-mut)}
 .g-done{display:grid;align-self:start;align-content:start;gap:18px;padding:clamp(30px,3.4vw,52px);background:var(--g-bg);
   clip-path:polygon(0 0,calc(100% - 40px) 0,100% 40px,100% 100%,0 100%)}
-.g-done:focus{outline:0}
+.site .g-done:focus,.site .g-done:focus-visible{outline:0;box-shadow:none}
 .g-done small{display:flex;align-items:center;gap:12px;font:500 13px/1.2 var(--g-t);letter-spacing:.16em;text-transform:uppercase;color:var(--g-red)}
 .g-done small::before{content:"";flex:none;width:9px;height:16px;background:currentColor;clip-path:polygon(55% 0,100% 0,45% 100%,0 100%)}
-.g-done h3{max-width:16em;font-size:clamp(26px,2.6vw,38px);line-height:1.1;font-weight:300}
+.g-done h3{max-width:14em;font-size:clamp(26px,2.6vw,38px);line-height:1.1;font-weight:300}
 .g-done h3 b{font-weight:500}
 .g-done p{max-width:30em;font-size:16.5px;line-height:1.6;color:var(--g-mut)}
 .g-done p a{color:var(--g-ink);white-space:nowrap}
